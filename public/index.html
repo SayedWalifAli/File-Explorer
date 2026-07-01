@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document Explorer</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Document folders">
+        <header class="sidebar-header">
+          <div>
+            <p class="eyebrow">Workspace</p>
+            <h1>Document Explorer</h1>
+          </div>
+          <button id="refreshButton" class="icon-button" type="button" title="Refresh tree" aria-label="Refresh tree">
+            <span aria-hidden="true">↻</span>
+          </button>
+        </header>
+
+        <section class="toolbar" aria-label="Explorer actions">
+          <label for="folderName">New folder</label>
+          <div class="inline-form">
+            <input id="folderName" autocomplete="off" placeholder="313-epic-c">
+            <button id="createFolderButton" type="button">Create</button>
+          </div>
+        </section>
+
+        <nav id="tree" class="tree" aria-label="File tree"></nav>
+      </aside>
+
+      <section class="details" aria-live="polite">
+        <header class="details-header">
+          <div>
+            <p id="selectedPath" class="eyebrow">Select a file or folder</p>
+            <h2 id="selectedTitle">Nothing selected</h2>
+          </div>
+          <div class="move-panel">
+            <label for="destinationSelect">Move to</label>
+            <select id="destinationSelect"></select>
+            <button id="moveButton" type="button">Move</button>
+          </div>
+        </header>
+
+        <div id="message" class="message" role="status"></div>
+
+        <article id="preview" class="preview empty">
+          <h3>Choose a document to preview it.</h3>
+          <p>You can drag files and folders onto another folder, or select an item and use the move controls.</p>
+        </article>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+{
+  "id": "root",
+  "name": "300-product",
+  "type": "folder",
+  "children": [
+    {
+      "id": "product-a",
+      "name": "310-product-a",
+      "type": "folder",
+      "children": [
+        {
+          "id": "governance",
+          "name": "310-governance",
+          "type": "folder",
+          "children": [
+            {
+              "id": "file-310-architecture",
+              "name": "310-ARCHITECTURE.md",
+              "type": "file",
+              "filename": "310-ARCHITECTURE.md"
+            },
+            {
+              "id": "file-310-gov-spec",
+              "name": "310-gov-high-level-spec.md",
+              "type": "file",
+              "filename": "310-gov-high-level-spec.md"
+            }
+          ]
+        },
+        {
+          "id": "epic-a",
+          "name": "311-epic-a",
+          "type": "folder",
+          "children": [
+            {
+              "id": "file-311-100-epic-a",
+              "name": "311-100-epic-epic-a.md",
+              "type": "file",
+              "filename": "311-100-epic-epic-a.md"
+            },
+            {
+              "id": "file-311-110-feature-a",
+              "name": "311-110-feature-feature-a.md",
+              "type": "file",
+              "filename": "311-110-feature-feature-a.md"
+            },
+            {
+              "id": "file-311-111-story-a",
+              "name": "311-111-story-story-a.md",
+              "type": "file",
+              "filename": "311-111-story-story-a.md"
+            },
+            {
+              "id": "file-311-112-story-b",
+              "name": "311-112-story-story-b.md",
+              "type": "file",
+              "filename": "311-112-story-story-b.md"
+            }
+          ]
+        },
+        {
+          "id": "epic-b",
+          "name": "312-epic-b",
+          "type": "folder",
+          "children": [
+            {
+              "id": "file-312-100-epic-b",
+              "name": "312-100-epic-epic-b.md",
+              "type": "file",
+              "filename": "312-100-epic-epic-b.md"
+            },
+            {
+              "id": "file-312-110-feature-a",
+              "name": "312-110-feature-feature-a.md",
+              "type": "file",
+              "filename": "312-110-feature-feature-a.md"
+            },
+            {
+              "id": "file-312-111-story-a",
+              "name": "312-111-story-story-a.md",
+              "type": "file",
+              "filename": "312-111-story-story-a.md"
+            },
+            {
+              "id": "file-312-120-feature-b",
+              "name": "312-120-feature-feature-b.md",
+              "type": "file",
+              "filename": "312-120-feature-feature-b.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

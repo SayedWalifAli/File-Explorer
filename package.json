@@ -1,0 +1,20 @@
+{
+  "name": "document-file-explorer",
+  "version": "1.0.0",
+  "description": "A lightweight web-based file explorer for organising Markdown documents.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "node",
+    "file-explorer",
+    "markdown"
+  ],
+  "author": "",
+  "license": "MIT"
+}
