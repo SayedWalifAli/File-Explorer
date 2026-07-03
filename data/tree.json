@@ -93,22 +93,9 @@
           "id": "folder-mr4uxmwv-6wol18",
           "name": "313-epic-c",
           "type": "folder",
-          "children": [
-            {
-              "id": "file-mr4wa62r-l282f5",
-              "name": "313-100-epic-epic-c.md",
-              "type": "file",
-              "filename": "313-100-epic-epic-c.md"
-            }
-          ]
+          "children": []
         }
       ]
-    },
-    {
-      "id": "file-mr4xjp02-krwsuc",
-      "name": "313-epic-c.md",
-      "type": "file",
-      "filename": "313-epic-c.md"
     }
   ]
 }
