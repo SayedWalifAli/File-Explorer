@@ -2,7 +2,18 @@ import http from "node:http";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createFolder, ensureStore, findNode, moveNode, readDocument, readTree, writeTree } from "./store.js";
+import {
+  createFile,
+  createFolder,
+  deleteNode,
+  ensureStore,
+  findNode,
+  moveNode,
+  readDocument,
+  readTree,
+  renameNode,
+  writeTree
+} from "./store.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "../public");
@@ -27,10 +38,33 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, { folder, tree }, 201);
     }
 
+    if (url.pathname === "/api/files" && req.method === "POST") {
+      const body = await readJson(req);
+      const tree = await readTree();
+      const file = await createFile(tree, body.parentId, body.name, body.content);
+      await writeTree(tree);
+      return sendJson(res, { file, tree }, 201);
+    }
+
     if (url.pathname === "/api/move" && req.method === "POST") {
       const body = await readJson(req);
       const tree = await readTree();
       const node = moveNode(tree, body.nodeId, body.destinationId);
+      await writeTree(tree);
+      return sendJson(res, { node, tree });
+    }
+
+    if (url.pathname.startsWith("/api/nodes/") && req.method === "PATCH") {
+      const body = await readJson(req);
+      const tree = await readTree();
+      const node = await renameNode(tree, decodeURIComponent(url.pathname.replace("/api/nodes/", "")), body.name);
+      await writeTree(tree);
+      return sendJson(res, { node, tree });
+    }
+
+    if (url.pathname.startsWith("/api/nodes/") && req.method === "DELETE") {
+      const tree = await readTree();
+      const node = await deleteNode(tree, decodeURIComponent(url.pathname.replace("/api/nodes/", "")));
       await writeTree(tree);
       return sendJson(res, { node, tree });
     }

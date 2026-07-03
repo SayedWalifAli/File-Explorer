@@ -23,7 +23,13 @@
           <label for="folderName">New folder</label>
           <div class="inline-form">
             <input id="folderName" autocomplete="off" placeholder="313-epic-c">
-            <button id="createFolderButton" type="button">Create</button>
+            <button id="createFolderButton" type="button">Create Folder</button>
+          </div>
+
+          <label for="fileName">New file</label>
+          <div class="inline-form">
+            <input id="fileName" autocomplete="off" placeholder="313-100-epic-epic-c.md">
+            <button id="createFileButton" type="button">Create File</button>
           </div>
         </section>
 
@@ -45,12 +51,32 @@
 
         <div id="message" class="message" role="status"></div>
 
+        <section class="asset-actions" aria-label="Selected asset actions">
+          <div class="rename-panel">
+            <label for="renameInput">Rename selected</label>
+            <input id="renameInput" autocomplete="off" placeholder="Select an item first">
+            <button id="renameButton" type="button">Rename</button>
+          </div>
+          <button id="deleteButton" class="danger-button" type="button">Delete</button>
+        </section>
+
         <article id="preview" class="preview empty">
           <h3>Choose a document to preview it.</h3>
           <p>You can drag files and folders onto another folder, or select an item and use the move controls.</p>
         </article>
       </section>
     </main>
+
+    <dialog id="deleteDialog" class="confirm-dialog">
+      <form method="dialog">
+        <h3>Delete selected item?</h3>
+        <p id="deleteDialogText">This action cannot be undone.</p>
+        <div class="dialog-actions">
+          <button id="cancelDeleteButton" class="secondary-button" value="cancel" type="submit">Cancel</button>
+          <button id="confirmDeleteButton" class="danger-button" value="confirm" type="button">Delete</button>
+        </div>
+      </form>
+    </dialog>
 
     <script src="/app.js" type="module"></script>
   </body>

@@ -47,6 +47,37 @@ export async function readDocument(filename) {
   return fs.readFile(path.join(DOCS_DIR, filename), "utf8");
 }
 
+export async function createFile(tree, parentId, name, content = "", options = {}) {
+  const docsDir = options.docsDir === undefined ? DOCS_DIR : options.docsDir;
+  const cleanName = normaliseMarkdownFilename(name);
+  const parent = findNode(tree, parentId);
+
+  if (!parent || parent.type !== "folder") {
+    const error = new Error("Parent folder was not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  ensureUniqueSibling(parent, cleanName);
+  ensureUniqueFilename(tree, cleanName);
+
+  const node = {
+    id: uniqueId("file"),
+    name: cleanName,
+    type: "file",
+    filename: cleanName
+  };
+
+  if (docsDir) {
+    const target = path.join(docsDir, cleanName);
+    await fs.writeFile(target, content || defaultMarkdownContent(cleanName), { encoding: "utf8", flag: "wx" });
+  }
+
+  parent.children.push(node);
+  sortChildren(parent);
+  return node;
+}
+
 export function isSafeMarkdownFilename(filename) {
   return (
     typeof filename === "string" &&
@@ -66,11 +97,7 @@ export function createFolder(tree, parentId, name) {
     throw error;
   }
 
-  if (parent.children.some((child) => child.name.toLowerCase() === cleanName.toLowerCase())) {
-    const error = new Error("A node with this name already exists in the destination folder");
-    error.statusCode = 409;
-    throw error;
-  }
+  ensureUniqueSibling(parent, cleanName);
 
   const node = {
     id: uniqueId("folder"),
@@ -81,6 +108,71 @@ export function createFolder(tree, parentId, name) {
 
   parent.children.push(node);
   sortChildren(parent);
+  return node;
+}
+
+export async function renameNode(tree, nodeId, name, options = {}) {
+  const docsDir = options.docsDir === undefined ? DOCS_DIR : options.docsDir;
+  const node = findNode(tree, nodeId);
+
+  if (!node) {
+    const error = new Error("Node to rename was not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const parent = findParent(tree, nodeId);
+  const cleanName = node.type === "file" ? normaliseMarkdownFilename(name) : normaliseFolderName(name);
+
+  if (parent) ensureUniqueSibling(parent, cleanName, nodeId);
+
+  if (node.type === "file") {
+    if (node.filename !== cleanName) {
+      ensureUniqueFilename(tree, cleanName, nodeId);
+      if (docsDir) {
+        await fs.rename(path.join(docsDir, node.filename), path.join(docsDir, cleanName));
+      }
+    }
+    node.filename = cleanName;
+  }
+
+  node.name = cleanName;
+  if (parent) sortChildren(parent);
+  return node;
+}
+
+export async function deleteNode(tree, nodeId, options = {}) {
+  if (nodeId === tree.id) {
+    const error = new Error("The root folder cannot be deleted");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const docsDir = options.docsDir === undefined ? DOCS_DIR : options.docsDir;
+  const parent = findParent(tree, nodeId);
+
+  if (!parent) {
+    const error = new Error("Node to delete was not found");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const index = parent.children.findIndex((child) => child.id === nodeId);
+  const [node] = parent.children.splice(index, 1);
+  const filenames = collectFilenames(node);
+
+  if (docsDir) {
+    await Promise.all(
+      filenames.map(async (filename) => {
+        try {
+          await fs.unlink(path.join(docsDir, filename));
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      })
+    );
+  }
+
   return node;
 }
 
@@ -115,7 +207,7 @@ export function moveNode(tree, nodeId, destinationId) {
     throw error;
   }
 
-  if (destination.children.some((child) => child.name.toLowerCase() === node.name.toLowerCase())) {
+  if (destination.children.some((child) => child.id !== node.id && child.name.toLowerCase() === node.name.toLowerCase())) {
     sourceParent.children.splice(sourceIndex, 0, node);
     const error = new Error("The destination already contains an item with this name");
     error.statusCode = 409;
@@ -165,6 +257,55 @@ function sortChildren(folder) {
   });
 }
 
+function collectFilenames(node) {
+  if (node.type === "file") return [node.filename];
+  return node.children.flatMap(collectFilenames);
+}
+
+function ensureUniqueSibling(parent, name, ignoredId = "") {
+  if (parent.children.some((child) => child.id !== ignoredId && child.name.toLowerCase() === name.toLowerCase())) {
+    const error = new Error("A node with this name already exists in the destination folder");
+    error.statusCode = 409;
+    throw error;
+  }
+}
+
+function ensureUniqueFilename(tree, filename, ignoredId = "") {
+  const existing = collectFileNodes(tree).find(
+    (node) => node.id !== ignoredId && node.filename.toLowerCase() === filename.toLowerCase()
+  );
+
+  if (existing) {
+    const error = new Error("A Markdown file with this filename already exists");
+    error.statusCode = 409;
+    throw error;
+  }
+}
+
+function collectFileNodes(node) {
+  if (node.type === "file") return [node];
+  return node.children.flatMap(collectFileNodes);
+}
+
+function normaliseMarkdownFilename(name) {
+  const rawName = String(name ?? "").trim().replace(/\s+/g, "-");
+  const cleanName = rawName.endsWith(".md") ? rawName : `${rawName}.md`;
+
+  if (!isSafeMarkdownFilename(cleanName) || cleanName.length > 100) {
+    const error = new Error("File names must be safe Markdown filenames ending in .md");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!/^[a-zA-Z0-9._-]+\.md$/.test(cleanName)) {
+    const error = new Error("File names can only contain letters, numbers, dots, underscores, and dashes");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return cleanName;
+}
+
 function normaliseFolderName(name) {
   const cleanName = String(name ?? "").trim().replace(/\s+/g, "-");
   if (!cleanName || cleanName.length > 80) {
@@ -180,6 +321,11 @@ function normaliseFolderName(name) {
   }
 
   return cleanName;
+}
+
+function defaultMarkdownContent(filename) {
+  const title = filename.replace(/\.md$/i, "").replace(/[-_]+/g, " ");
+  return `# ${title}\n\nStart writing ${filename} here.\n`;
 }
 
 function uniqueId(prefix) {

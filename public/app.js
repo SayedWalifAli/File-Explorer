@@ -4,8 +4,15 @@ const selectedTitleEl = document.querySelector("#selectedTitle");
 const previewEl = document.querySelector("#preview");
 const messageEl = document.querySelector("#message");
 const folderNameEl = document.querySelector("#folderName");
+const fileNameEl = document.querySelector("#fileName");
 const destinationSelectEl = document.querySelector("#destinationSelect");
 const moveButtonEl = document.querySelector("#moveButton");
+const renameInputEl = document.querySelector("#renameInput");
+const renameButtonEl = document.querySelector("#renameButton");
+const deleteButtonEl = document.querySelector("#deleteButton");
+const deleteDialogEl = document.querySelector("#deleteDialog");
+const deleteDialogTextEl = document.querySelector("#deleteDialogText");
+const confirmDeleteButtonEl = document.querySelector("#confirmDeleteButton");
 
 let tree = null;
 let selectedNode = null;
@@ -13,7 +20,11 @@ let folderOptions = [];
 
 document.querySelector("#refreshButton").addEventListener("click", () => loadTree("Refreshed."));
 document.querySelector("#createFolderButton").addEventListener("click", createFolder);
+document.querySelector("#createFileButton").addEventListener("click", createFile);
 moveButtonEl.addEventListener("click", moveSelectedNode);
+renameButtonEl.addEventListener("click", renameSelectedNode);
+deleteButtonEl.addEventListener("click", requestDeleteSelectedNode);
+confirmDeleteButtonEl.addEventListener("click", deleteSelectedNode);
 
 loadTree();
 
@@ -25,6 +36,7 @@ async function loadTree(successMessage = "") {
   renderTree();
   renderFolderOptions();
   renderSelection();
+  renderActionControls();
   if (successMessage) showMessage(successMessage, "success");
 }
 
@@ -87,6 +99,7 @@ async function selectNode(node, pathParts) {
   selectedTitleEl.textContent = node.name;
   renderTree();
   renderFolderOptions();
+  renderActionControls();
 
   if (node.type === "file") {
     const doc = await requestJson(`/api/documents/${encodeURIComponent(node.filename)}`);
@@ -103,6 +116,7 @@ function renderSelection() {
     selectedPathEl.textContent = "Select a file or folder";
     selectedTitleEl.textContent = "Nothing selected";
     moveButtonEl.disabled = true;
+    renderActionControls();
     return;
   }
 
@@ -110,6 +124,9 @@ function renderSelection() {
   if (!freshNode) {
     selectedNode = null;
     renderSelection();
+  } else {
+    selectedNode = freshNode;
+    renderActionControls();
   }
 }
 
@@ -126,10 +143,19 @@ function renderFolderOptions() {
   moveButtonEl.disabled = !selectedNode || selectedNode.id === "root";
 }
 
+function renderActionControls() {
+  const hasEditableSelection = Boolean(selectedNode && selectedNode.id !== "root");
+  renameInputEl.disabled = !hasEditableSelection;
+  renameButtonEl.disabled = !hasEditableSelection;
+  deleteButtonEl.disabled = !hasEditableSelection;
+  renameInputEl.value = hasEditableSelection ? selectedNode.name : "";
+  renameInputEl.placeholder = hasEditableSelection ? "New name" : "Select an item first";
+}
+
 async function createFolder() {
   if (!tree) return;
 
-  const parentId = selectedNode?.type === "folder" ? selectedNode.id : "root";
+  const parentId = selectedParentId();
   const name = folderNameEl.value.trim();
   if (!name) {
     showMessage("Enter a folder name first.");
@@ -155,6 +181,35 @@ async function createFolder() {
   }
 }
 
+async function createFile() {
+  if (!tree) return;
+
+  const parentId = selectedParentId();
+  const name = fileNameEl.value.trim();
+  if (!name) {
+    showMessage("Enter a file name first.");
+    return;
+  }
+
+  try {
+    const result = await requestJson("/api/files", {
+      method: "POST",
+      body: JSON.stringify({ parentId, name })
+    });
+
+    fileNameEl.value = "";
+    tree = result.tree;
+    selectedNode = result.file;
+    folderOptions = collectFolders(tree);
+    renderTree();
+    renderFolderOptions();
+    await selectNode(result.file, pathForNode(tree, result.file.id));
+    showMessage("File created.", "success");
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
 async function moveSelectedNode() {
   if (!selectedNode) return;
   await moveNode(selectedNode.id, destinationSelectEl.value);
@@ -174,8 +229,74 @@ async function moveNode(nodeId, destinationId) {
     renderTree();
     renderFolderOptions();
     selectedPathEl.textContent = pathForNode(tree, nodeId).join(" / ");
+    renderActionControls();
     showMessage("Moved successfully.", "success");
   } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+async function renameSelectedNode() {
+  if (!selectedNode || selectedNode.id === "root") return;
+
+  const name = renameInputEl.value.trim();
+  if (!name) {
+    showMessage("Enter a new name first.");
+    return;
+  }
+
+  try {
+    const result = await requestJson(`/api/nodes/${encodeURIComponent(selectedNode.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ name })
+    });
+
+    tree = result.tree;
+    selectedNode = findNode(tree, result.node.id);
+    folderOptions = collectFolders(tree);
+    renderTree();
+    renderFolderOptions();
+    await selectNode(selectedNode, pathForNode(tree, selectedNode.id));
+    showMessage("Renamed successfully.", "success");
+  } catch (error) {
+    showMessage(error.message);
+  }
+}
+
+function requestDeleteSelectedNode() {
+  if (!selectedNode || selectedNode.id === "root") return;
+
+  const noun = selectedNode.type === "folder" ? "folder and everything inside it" : "file";
+  deleteDialogTextEl.textContent = `Delete ${selectedNode.name}? This will remove the selected ${noun}.`;
+
+  if (typeof deleteDialogEl.showModal === "function") {
+    deleteDialogEl.showModal();
+  } else if (window.confirm(deleteDialogTextEl.textContent)) {
+    deleteSelectedNode();
+  }
+}
+
+async function deleteSelectedNode() {
+  if (!selectedNode || selectedNode.id === "root") return;
+
+  const nodeId = selectedNode.id;
+  try {
+    const result = await requestJson(`/api/nodes/${encodeURIComponent(nodeId)}`, {
+      method: "DELETE"
+    });
+
+    tree = result.tree;
+    selectedNode = null;
+    folderOptions = collectFolders(tree);
+    renderTree();
+    renderFolderOptions();
+    renderSelection();
+    previewEl.className = "preview empty";
+    previewEl.innerHTML = "<h3>Choose a document to preview it.</h3><p>You can drag files and folders onto another folder, or select an item and use the move controls.</p>";
+    if (deleteDialogEl.open) deleteDialogEl.close();
+    showMessage("Deleted successfully.", "success");
+  } catch (error) {
+    if (deleteDialogEl.open) deleteDialogEl.close();
     showMessage(error.message);
   }
 }
@@ -194,10 +315,28 @@ async function requestJson(url, options = {}) {
   return data;
 }
 
+function selectedParentId() {
+  if (!selectedNode) return "root";
+  if (selectedNode.type === "folder") return selectedNode.id;
+  return parentIdForNode(tree, selectedNode.id) || "root";
+}
+
 function collectFolders(node, parents = []) {
   if (node.type !== "folder") return [];
   const current = { id: node.id, path: [...parents, node.name].join(" / ") };
   return [current, ...node.children.flatMap((child) => collectFolders(child, [...parents, node.name]))];
+}
+
+function parentIdForNode(node, id) {
+  if (node.type !== "folder") return "";
+  if (node.children.some((child) => child.id === id)) return node.id;
+
+  for (const child of node.children) {
+    const parentId = parentIdForNode(child, id);
+    if (parentId) return parentId;
+  }
+
+  return "";
 }
 
 function findNode(node, id) {
