@@ -88,12 +88,67 @@
               "filename": "312-120-feature-feature-b.md"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "folder-mr4y3iiu-gz44u0",
+      "name": "313-epic-c",
+      "type": "folder",
+      "children": [
+        {
+          "id": "file-mra35a7a-1vycg0",
+          "name": "313-100-epic-epic-c.md",
+          "type": "file",
+          "filename": "313-100-epic-epic-c.md"
         },
         {
-          "id": "folder-mr4uxmwv-6wol18",
-          "name": "313-epic-c",
-          "type": "folder",
-          "children": []
+          "id": "file-313-110-create-file",
+          "name": "313-110-feature-create-file.md",
+          "type": "file",
+          "filename": "313-110-feature-create-file.md"
+        },
+        {
+          "id": "file-313-111-create-file-story",
+          "name": "313-111-story-create-file.md",
+          "type": "file",
+          "filename": "313-111-story-create-file.md"
+        },
+        {
+          "id": "file-313-120-delete-asset",
+          "name": "313-120-feature-delete-asset.md",
+          "type": "file",
+          "filename": "313-120-feature-delete-asset.md"
+        },
+        {
+          "id": "file-313-121-delete-asset-story",
+          "name": "313-121-story-delete-asset.md",
+          "type": "file",
+          "filename": "313-121-story-delete-asset.md"
+        },
+        {
+          "id": "file-313-130-rename-asset",
+          "name": "313-130-feature-rename-asset.md",
+          "type": "file",
+          "filename": "313-130-feature-rename-asset.md"
+        },
+        {
+          "id": "file-313-131-rename-asset-story",
+          "name": "313-131-story-rename-asset.md",
+          "type": "file",
+          "filename": "313-131-story-rename-asset.md"
+        },
+        {
+          "id": "file-313-140-sort-assets",
+          "name": "313-140-feature-sort-assets.md",
+          "type": "file",
+          "filename": "313-140-feature-sort-assets.md"
+        },
+        {
+          "id": "file-313-141-sort-assets-story",
+          "name": "313-141-story-sort-assets.md",
+          "type": "file",
+          "filename": "313-141-story-sort-assets.md"
         }
       ]
     }
