@@ -66,15 +66,3 @@ data/         Runtime persistence, created on first run
 documents/    Seeded Markdown documents, created on first run
 ```
 
-## GitHub Submission Notes
-
-This workspace is ready to push as a GitHub repository:
-
-```bash
-git init
-git add .
-git commit -m "Build document file explorer"
-git branch -M main
-git remote add origin <your-repo-url>
-git push -u origin main
-```
